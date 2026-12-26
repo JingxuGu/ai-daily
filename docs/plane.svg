@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 400" fill="none">
+<defs>
+ <linearGradient id="edge" x1="240" y1="178" x2="537" y2="97" gradientUnits="userSpaceOnUse"><stop stop-color="#5583eb"/><stop offset="1" stop-color="#193690"/></linearGradient>
+ <linearGradient id="upper" x1="300" y1="92" x2="319" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0ecff"/></linearGradient>
+ <linearGradient id="under" x1="380" y1="136" x2="464" y2="245" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".6" stop-color="#edf4ff"/><stop offset="1" stop-color="#c1d8fa"/></linearGradient>
+ <linearGradient id="fold" x1="300" y1="178" x2="330" y2="240" gradientUnits="userSpaceOnUse"><stop stop-color="#2247a5"/><stop offset="1" stop-color="#6392f8"/></linearGradient>
+</defs>
+<path d="M-10 362C110 359 222 266 166 229C117 196 77 291 168 291C236 291 283 244 315 209" stroke="#497adc" stroke-width="2.2" stroke-dasharray="6 9" stroke-linecap="round"/>
+<path d="M136 131 576 46 270 181Z" fill="url(#upper)"/>
+<path d="M270 181 576 46 304 273Z" fill="url(#edge)"/>
+<path d="M304 273 321 192 576 46Z" fill="url(#fold)"/>
+<path d="M304 273 321 192 374 218Z" fill="#183886"/>
+<path d="M321 192 576 46 460 265Z" fill="url(#under)"/>
+<path d="m321 192 255-146-114 218-2 1 112-214-249 142Z" fill="white"/>
+<path d="m136 131 440-85-422 86 116 49Z" fill="#fff"/>
+</svg>
