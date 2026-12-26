@@ -27,26 +27,84 @@ mode.addEventListener?.('change', e => { if (!manual) setTheme(e.matches); });
 
 const modal = $('request');
 const address = $('address').textContent;
+const form = $('apply');
+const endpoint = 'https://ai-daily-api.jingxugu.com/apply';
+let sending = false;
 for (const link of document.querySelectorAll('[data-action]')) {
   const subscribe = link.dataset.action === 'subscribe';
-  const subject = subscribe ? '申请订阅 AI 早报' : '申请退订 AI 早报';
-  const body = subscribe ? '你好，请将我的发件邮箱加入 AI 早报订阅名单，谢谢！' :
-    '你好，请将我的发件邮箱从 AI 早报订阅名单中移除，谢谢！';
-  link.href = 'mailto:' + address + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   if (!modal.showModal) continue;
   link.setAttribute('aria-haspopup', 'dialog');
   link.addEventListener('click', e => {
     e.preventDefault();
-    $('request-title').textContent = $('subject').textContent = subject;
+    $('request-title').textContent = subscribe ? '申请订阅 AI 早报' : '申请退订 AI 早报';
     $('instructions').textContent = subscribe ?
-      '请用接收早报的邮箱发送这封申请。人工确认后，你将从下一期开始收到早报。' :
+      '提交后，网站将通知维护者审核，无需自己发送邮件。' :
       '请用原订阅邮箱发送这封申请。人工确认后，我们将停止向该地址推送。';
-    $('message').textContent = body;
-    $('compose').href = link.href;
+    form.hidden = !subscribe;
+    $('cancel-request').hidden = subscribe;
+    $('success').hidden = true;
     $('status').textContent = '';
+    $('fallback').hidden = true;
+    if (!subscribe) {
+      $('subject').textContent = '申请退订 AI 早报';
+      $('message').textContent = '你好，请将我的发件邮箱从 AI 早报订阅名单中移除，谢谢！';
+      $('compose').href = link.href + '&body=' + encodeURIComponent($('message').textContent);
+    }
     modal.showModal();
+    if (subscribe && !sending) $('email').focus();
   });
 }
+
+$('done').onclick = () => modal.close();
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (sending || !form.reportValidity()) return;
+  if (location.protocol === 'http:' && location.hostname === 'ai-daily.jingxugu.com') {
+    location.replace('https://ai-daily.jingxugu.com/#subscribe');
+    return;
+  }
+  $('fallback').hidden = true;
+  const email = $('email').value.trim();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  sending = true;
+  $('email').readOnly = true;
+  $('send').disabled = true;
+  $('send').textContent = '正在提交…';
+  $('status').textContent = '';
+  try {
+    const response = await fetch(endpoint, {
+      method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email, consent:$('agree').checked, website:$('website').value}),
+      signal:controller.signal
+    });
+    if (form.hidden) return;
+    if (response.status === 429) {
+      $('status').textContent = '申请较多，请稍后再试。';
+    } else if (response.status === 400) {
+      $('status').textContent = '请检查邮箱地址，使用完整的英文邮箱格式。';
+    } else if (response.status === 202 && (await response.json()).status === 'received') {
+      form.reset();
+      form.hidden = true;
+      $('request-title').textContent = '申请已提交';
+      $('instructions').textContent = '';
+      $('success').hidden = false;
+      $('done').focus();
+    } else throw Error();
+  } catch {
+    if (!form.hidden) {
+      $('status').textContent = '暂时无法确认提交结果，请稍后重试。';
+      $('fallback').hidden = false;
+    }
+  } finally {
+    clearTimeout(timer);
+    sending = false;
+    $('email').readOnly = false;
+    $('send').disabled = false;
+    $('send').textContent = '提交申请';
+  }
+};
 modal.addEventListener('click', event => {
   if (event.target !== modal) return;
   const box = modal.getBoundingClientRect();
